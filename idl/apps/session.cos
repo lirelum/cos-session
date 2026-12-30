@@ -1,0 +1,72 @@
+use core::foundation::{Buffer, MemoryFacet, SpaceBankControl};
+use core::persist::{RecordLoad, RecordReplace};
+use core::stream::{ByteSink, ByteSource};
+use drivers::block::BlockDevice;
+use drivers::random::RandomSource;
+
+interface ConsoleAdmin {
+    1: set_output(out: cap<ByteSink>) -> void;
+    // Every capability from the previous session stops working.
+    2: open_session() -> cap<Terminal>;
+}
+
+// Raw bytes from the keyboard.
+interface ConsoleInput {
+    1: feed(data: bytes) -> void;
+}
+
+// Reads return WouldBlock until a line is ready. A line ends with a newline, and
+// 0 bytes means the user pressed Ctrl-D.
+interface Terminal {
+    1: read_line(echo: bool, max_len: u32) -> bytes;
+    2: input() -> cap<ByteSource>;
+    3: output() -> cap<ByteSink>;
+    // Until end_job, Ctrl-C destroys everything in this bank.
+    4: begin_job(job: cap<SpaceBankControl>) -> void;
+    // Returns true if Ctrl-C stopped the job.
+    5: end_job() -> bool;
+}
+
+interface InputPump {
+    1: set_source(source: cap<ByteSource>) -> void;
+    // Moves input to the console from now on. The pump answers nothing after this.
+    2: start(console: cap<ConsoleInput>) -> void;
+}
+
+object Console {
+    facet admin: ConsoleAdmin;
+    facet input: ConsoleInput;
+}
+
+// The owner mints a BlockDevice for volume N by passing N as the config value.
+interface VolumesAdmin {
+    1: set_disk(disk: cap<BlockDevice>) -> void;
+}
+
+interface VaultAdmin {
+    1: set_random(random: cap<RandomSource>) -> void;
+    2: set_memory(memory: cap<MemoryFacet>) -> void;
+    3: set_load(load: cap<RecordLoad>) -> void;
+    4: set_replace(replace: cap<RecordReplace>) -> void;
+    // Takes the 32-byte key out of the buffer and erases it there.
+    5: set_key(key: cap<Buffer>) -> void;
+    // Save an empty vault, replacing anything on the volume.
+    6: create(volume: u32) -> void;
+    7: open(volume: u32) -> void;
+}
+
+interface Files {
+    1: name_at(index: u32, max_len: u32) -> bytes;
+    2: size(name: bytes) -> u64;
+    3: remove(name: bytes) -> void;
+    4: open(name: bytes) -> cap<ByteSource>;
+    // Start a new version of a file. Nothing changes until commit, and starting
+    // another one discards it.
+    5: create(name: bytes) -> cap<ByteSink>;
+    6: commit() -> void;
+}
+
+object Vault {
+    facet admin: VaultAdmin;
+    facet files: Files;
+}

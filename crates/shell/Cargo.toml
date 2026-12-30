@@ -1,0 +1,15 @@
+[package]
+name = "shell"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "shell"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+cos-sdk = { path = "../../../cos-sdk/crates/cos-sdk" }
+cos-std = { path = "../../../cos-sdk/crates/cos-std" }
+session-proto = { path = "../session-proto" }

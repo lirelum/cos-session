@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/console",
+    "crates/login",
+    "crates/session-crypto",
+    "crates/session-proto",
+    "crates/shell",
+    "crates/tools",
+    "crates/vault",
+    "crates/volumes",
+]
