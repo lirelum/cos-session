@@ -10,8 +10,8 @@ test = false
 bench = false
 
 [dependencies]
-cos-store = { path = "../../../cos-examples/crates/cos-store" }
-cos-sdk = { path = "../../../cos-sdk/crates/cos-sdk" }
-cos-std = { path = "../../../cos-sdk/crates/cos-std" }
+cos-store = { git = "https://github.com/lirelum/cos-examples.git", rev = "2820287d2388edfbd3a04e4f0c2f0c0c558afc5c" }
+cos-sdk = { git = "https://github.com/lirelum/cos-sdk.git", rev = "b67b28177e2df7b62e293da6c0c786f06f071671" }
+cos-std = { git = "https://github.com/lirelum/cos-sdk.git", rev = "b67b28177e2df7b62e293da6c0c786f06f071671" }
 session-crypto = { path = "../session-crypto" }
 session-proto = { path = "../session-proto" }
