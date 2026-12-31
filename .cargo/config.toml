@@ -1,5 +1,5 @@
 [env]
-RUST_TARGET_PATH = { value = "../cos-sdk/support/targets", relative = true }
+RUST_TARGET_PATH = { value = "deps/cos-sdk/support/targets", relative = true }
 
 [build]
 target = "aarch64-sel4"
